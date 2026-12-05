@@ -1905,7 +1905,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       const row = size - 1 - index;
       return Math.max(...board.slice(row * size, (row + 1) * size));
     });
-    const silhouette = columns =&gt; Array.from({length:maxHeight}, (_, index) =&gt; maxHeight - index)
+    const silhouette = columns =&gt; Array.from({length:size}, (_, index) =&gt; size - index)
       .flatMap(height =&gt; columns.map(col =&gt; col &gt;= height));
     return [silhouette(front), silhouette(right), board.map(height =&gt; height &gt; 0)];
   }
