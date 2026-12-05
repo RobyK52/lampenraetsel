@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die letzte Schleusung</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1b22;--panel:#122831;--line:#32505a;--ink:#f4f1e8;--muted:#b9c9c8;--water:#4bd4ca;--amber:#fac486}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#20434b,var(--bg) 65%);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:clamp(1rem,4vw,3rem)}h1,h2,p{margin:0}h1{font:700 clamp(2.5rem,7vw,5.4rem)/.96 Georgia,serif;letter-spacing:-.045em;max-width:12ch}h2{font-size:1.12rem;letter-spacing:.01em}header{margin-bottom:1.55rem}header p{margin-top:1rem;max-width:56ch;color:var(--muted)}.grid{display:grid;grid-template-columns:1fr 1.05fr;gap:1rem;align-items:start}.panel{border:1px solid var(--line);background:var(--panel);border-radius:1rem;padding:1.1rem}.panel p{margin:.55rem 0;color:var(--muted)}.gates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:1rem 0}.gate{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem .6rem;border:1px solid var(--line);border-radius:.6rem;padding:.55rem .65rem}.gate output{color:var(--amber);font-weight:700}.gate output[data-open="true"]{color:var(--water)}.tank{height:9rem;position:relative;overflow:hidden;border:2px solid #688289;border-radius:0 0 .55rem .55rem;background:repeating-linear-gradient(to top,transparent 0 calc(10% - 1px),#4b6266 calc(10% - 1px) 10%);margin:.4rem 0}.fill{position:absolute;inset:auto 0 0;height:var(--level);transition:height .6s ease;background:linear-gradient(#4bd4ca,#116774);border-top:3px solid #b6fff3}.reading{font:700 1.2rem ui-monospace,monospace;color:var(--water)}.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;margin-top:.85rem}.card{border:1px solid #58727a;border-radius:.65rem;background:#18323c;padding:.65rem;min-width:0}.card.used{opacity:.68}.pick{padding:.25rem .35rem;width:100%;text-align:left;background:transparent;color:var(--ink)}.values{display:block;margin:.35rem 0;font:600 .9rem/1.6 ui-monospace,monospace;white-space:nowrap}.pick:disabled{opacity:1}.pick[aria-pressed="true"]{border-color:var(--water)}.values{white-space:pre-line}.actions{margin-top:.5rem}button,input,select{font:inherit}select{appearance:none;padding:.45rem 2rem .45rem .65rem;border:1px solid #759297;border-radius:.5rem;color:var(--ink);background:#223f49 linear-gradient(135deg,transparent 50%,#b9c9c8 50%) right .6rem center/7px 7px no-repeat}button{cursor:pointer;border-radius:.5rem;border:1px solid #759297;padding:.45rem .7rem;background:#223f49;color:var(--ink);font-weight:650}button.primary{background:var(--water);color:#09262b;border-color:transparent}button:disabled{cursor:default;opacity:.45}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:3px}.status{min-height:3.2rem;color:var(--amber)!important}.lower{margin-top:1rem}.log{padding:.75rem 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:.8rem}.log time{font:700 1rem ui-monospace,monospace;color:var(--amber)}label{display:block;margin:.7rem 0 .3rem}input{width:10ch;letter-spacing:.2em;padding:.45rem .6rem;border-radius:.45rem;border:1px solid #759297;background:#0b2028;color:var(--ink)}summary{cursor:pointer;color:var(--amber)}details{margin-top:1rem}ol{padding-left:1.2rem;margin-bottom:0}.tag{color:var(--amber);font:700 .88rem ui-monospace,monospace}.solved{border-color:var(--water)}.solved #result{white-space:pre-line;color:var(--water);font-weight:700}@media(max-width:690px){.grid{grid-template-columns:1fr}.tank{height:7rem}}@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+/* Cross-section with both gates at the chamber boundaries. */
+.lock-diagram{margin:1rem 0}
+.lock-head,.lock-water,.lock-values{display:grid;grid-template-columns:1fr 1.65fr 1fr;text-align:center}
+.lock-head{align-items:end;gap:.15rem;font-size:clamp(.875rem,2vw,1rem);line-height:1.2;margin-bottom:.45rem}
+.lock-water{position:relative;height:9rem}
+.lock-water .tank{height:auto;margin:0;border-radius:0;border:1px solid #688289;border-bottom-width:3px}
+.lock-water .tank:first-child{border-right:0;border-radius:0 0 0 .6rem}
+.lock-water .tank:last-of-type{border-left:0;border-radius:0 0 .6rem 0}
+.lock-water .chamber-tank{border-inline:0}
+.lock-values{margin-top:.35rem}
+.boat{position:absolute;left:50%;bottom:calc(var(--level) - 3px);transform:translateX(-50%);z-index:1;width:clamp(2.2rem,6vw,4rem);height:.85rem;border-radius:0 0 .65rem .65rem;background:#fac486;border-top:3px solid #fff0d4;transition:bottom .6s ease}
+.boat::before{content:"";position:absolute;width:42%;height:.55rem;bottom:100%;left:22%;background:#e6f6ef;border-radius:.2rem .2rem 0 0}
+.gate-marker{position:absolute;z-index:2;bottom:0;width:.85rem;height:100%;transform:translateX(-50%);border-inline:2px solid #9ab0ae;background:#19323c}
+.gate-marker.lower{left:27.397%}
+.gate-marker.upper{left:72.603%}
+.gate-marker::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,#9d663f 0 6px,#fac486 6px 9px);border-radius:.14rem;transition:transform .35s ease;transform-origin:bottom}
+.gate-marker[data-open="true"]{background:transparent;border-color:transparent}.gate-marker[data-open="true"]::after{transform:scaleY(.08)}
+.restart-lock{margin:1rem 0 0;border:1px solid var(--amber);border-left:5px solid var(--amber);background:linear-gradient(115deg,#342c24,var(--panel) 72%);padding:clamp(.9rem,3vw,1.35rem)}
+.restart-lock h3{margin:0;font-size:clamp(1.2rem,3vw,1.6rem)}
+.restart-lock p{margin:.35rem 0}
+.restart-lock #restartWait:not([hidden]){display:flex;align-items:center;gap:.65rem 1.35rem;flex-wrap:wrap;margin-top:.5rem}
+.restart-lock #remaining{color:var(--amber);font:700 clamp(2rem,7vw,3rem)/1.05 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.restart-lock input{width:8ch}
+.gate button{width:100%;margin-top:.2rem}.gate small{display:block;color:var(--muted);font-size:.875rem}
+@media(max-width:690px){.lock-water{height:7rem}}
+@media(prefers-reduced-motion:reduce){.gate-marker::after,.boat{transition:none}}
+#listingLink{display:inline-block;color:var(--amber);text-underline-offset:.2em}
+#game.bonus-active header p,
+#game.bonus-active .grid > div:last-child,
+#game.bonus-active .grid > div:first-child > section:not(#restartReady){display:none}
+#game.bonus-active .grid{grid-template-columns:minmax(0, 42rem)}
+</style>
+<main id="game">
+<header><h1>Die letzte Schleusung</h1><p>Spiele die Schleusung nach. Beginne mit dem frühesten Streifen des Pegelschreibers. Der Anfangspegel jedes Streifens muss zum aktuellen Wasserstand passen.</p><p>Der Pegelschreiber hat vier Schaltungen aufgezeichnet. Im Betriebsbuch stehen nur drei. Finde heraus, welche Schaltung fehlt.</p><a id="listingLink" href="https://coord.info/GCC1376">Zurück zum Geocaching-Listing</a></header>
+<div class="grid">
+ <div>
+  <section class="panel" aria-labelledby="levels"><h2 id="levels">Wasserstände</h2><div class="lock-diagram">
+   <div class="lock-head" aria-hidden="true"><strong>Unterwasser</strong><strong>Schleusenkammer</strong><strong>Oberwasser</strong></div>
+   <div class="lock-water" aria-hidden="true">
+    <div class="tank"><div class="fill" style="--level:20%"></div></div>
+    <div class="tank chamber-tank" id="chamberTank"><div class="fill"></div><div class="boat"></div></div>
+    <div class="tank"><div class="fill" style="--level:80%"></div></div>
+    <span class="gate-marker lower" id="lowerGateMarker"></span>
+    <span class="gate-marker upper" id="upperGateMarker"></span>
+   </div>
+   <div class="lock-values reading"><span aria-label="Unterwasser: 2 Meter">2 m</span><output id="chamberLevel" aria-label="Pegel der Schleusenkammer"></output><span aria-label="Oberwasser: 8 Meter">8 m</span></div>
+  </div><div class="gates" aria-label="Toranzeigen"><div class="gate"><span>Unteres Tor<small>Zum Unterwasser</small></span><output id="lowerGate" aria-label="Unteres Tor">Offen</output><button type="button" id="closeGate" disabled>Tor schliessen</button></div><div class="gate"><span>Oberes Tor<small>Zum Oberwasser</small></span><output id="upperGate" aria-label="Oberes Tor">Geschlossen</output><button type="button" id="openGate" disabled>Tor öffnen</button></div></div><p id="history">Noch kein Streifen eingesetzt.</p><button id="reset">Neu starten</button>
+</section>
+  <section class="panel lower" aria-labelledby="book"><h2 id="book">Betriebsbuch</h2><p>Handeinträge des Schleusenwärters</p><div class="log"><span>Unteres Tor geschlossen</span><time>23:48</time></div><div class="log"><span>Kammer bis zur Zwischenmarke gefüllt</span><time>23:54</time></div><div class="log"><span>Oberes Tor geöffnet</span><time>00:03</time></div></section>
+  <section id="restartReady" class="panel restart-lock" aria-labelledby="bonusTitle" hidden>
+   <h3 id="bonusTitle" tabindex="-1">Zusatzaufgabe freigeschaltet</h3>
+   <p>Löse die Zusatzaufgabe, um neu zu starten.</p>
+    <p>Der Nachtwächter notierte eine Störung zwischen 02:00 und 12:00 Uhr. Die genaue Uhrzeit fehlt. Drei Lampen blinken nach diesen Fahrplänen jeweils nur kurz auf.</p>
+    <ul>
+     <li><strong>Rot</strong> blinkt erstmals um 00:02 Uhr und dann alle 7 Minuten. Bei der Störung waren es noch 5 Minuten bis zum nächsten roten Signal.</li>
+     <li><strong>Blau</strong> blinkt erstmals um 00:04 Uhr und dann alle 9 Minuten. Das letzte blaue Signal lag bereits 6 Minuten zurück.</li>
+     <li><strong>Weiss</strong> blinkt erstmals um 00:06 Uhr und dann alle 11 Minuten. Das nächste weisse Signal kam 3 Minuten später.</li>
+    </ul>
+    <form id="bonusForm"><label for="bonusAnswer">Wann trat die Störung auf? Gib die Uhrzeit als vier Ziffern ein.</label><input id="bonusAnswer" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required> <button type="submit">Antwort prüfen</button></form>
+    <p id="bonusResult" role="status"></p>
+  </section>
+ </div>
+ <div>
+  <section class="panel" aria-labelledby="strips"><h2 id="strips" tabindex="-1">Präzisions-Pegelschreiber</h2><p>Wähle einen Streifen aus. Die Zahlen zeigen den Pegel in der Schleusenkammer vor und nach der Schaltung.</p><div id="cards" class="cards"></div><p class="status" id="feedback" role="status"></p><div id="stripActions" hidden><button class="primary" id="insertStrip" type="button">Streifen einsetzen</button><details id="inspect"><summary>Streifen untersuchen</summary><p id="inspectSelection"></p><button id="turn" type="button">Einschubrichtung wechseln</button><p id="inspectStatus" role="status"></p></details></div></section>
+  <section class="panel lower" id="codePanel" aria-labelledby="lock" hidden><h2 id="lock">Prüfcode</h2><details open><summary>Welche Schaltung fehlt im Betriebsbuch?</summary><p>Die Uhr im Betriebsraum ging vor. Vergleiche die Uhrzeiten für das Schliessen des unteren Tors. Ziehe den Unterschied von jeder Uhrzeit im Betriebsbuch ab und ordne jedem Eintrag den passenden Streifen zu.</p><p>Welcher Streifen bleibt übrig? Lies darauf ab, wann die Schaltung aufgezeichnet wurde und um wie viele Meter das Wasser stieg.</p><p>Schreibe für den Prüfcode diese Ziffern ohne Leerzeichen hintereinander.</p><ol><li>Die vier Kennziffern der Streifen in der Reihenfolge der Schaltungen.</li><li>Die beiden Minutenziffern der Uhrzeit auf dem übrig gebliebenen Streifen.</li><li>Den Pegelanstieg in Metern bei dieser Schaltung.</li></ol></details><form id="codeForm"><label for="code">Sieben Ziffern</label><input id="code" name="code" inputmode="numeric" pattern="[0-9]{7}" maxlength="7" required autocomplete="off"><button id="checkCode" type="submit" class="primary">Prüfen</button></form><p id="result" role="status"></p>
+   <section id="restartLock" class="panel restart-lock" aria-labelledby="restartTitle" hidden>
+   <h3 id="restartTitle">Falscheingabe, Neustart gesperrt</h3>
+   <div id="restartWait"><strong id="remaining"></strong><span>Danach wird die Zusatzaufgabe für den Neustart freigeschaltet.</span></div>
+
+  </section>
+  </section>
+ </div>
+</div>
+</main>
+<script>
+const strips = [
+ {id:'K',time:'23:47',before:2,after:5,digit:1,event:'Wasser strömt in die Kammer. Bei 5 m hält die Füllung an.'},
+ {id:'M',time:'23:56',before:8,after:8,digit:7,control:'openGate',prompt:'Der Pegel stimmt mit dem Oberwasser überein. Drücke «Tor öffnen» beim oberen Tor.',event:'Die Kammer hat denselben Pegel wie das Oberwasser. Das obere Tor öffnet sich. Das Boot kann ausfahren.'},
+ {id:'R',time:'23:51',before:8,after:5,digit:6,event:'Die Kammer wurde von 5 auf 8 m weitergefüllt.'},
+ {id:'S',time:'23:41',before:2,after:2,digit:4,control:'closeGate',prompt:'Das Boot ist in der Kammer. Drücke «Tor schliessen» beim unteren Tor.',event:'Das untere Tor schliesst hinter dem Boot. Der Pegel bleibt bei 2 m.'}
+];
+const byTime = [...strips].sort((a,b)=>a.time.localeCompare(b.time));
+const el = id => document.getElementById(id);
+const finalCoordinates = "N47° 23.480' E8° 33.465'";
+let audioContext;
+let fanfarePlayed = false;
+function playFanfare(){
+ const AudioEngine=window.AudioContext||window.webkitAudioContext;
+ if(!AudioEngine)return;
+ try{
+  audioContext ||= new AudioEngine();
+  if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+  const start=audioContext.currentTime+.03;
+  const notes=[[523.25,0,.13],[659.25,.14,.13],[783.99,.28,.16],[1046.5,.46,.42],[659.25,.46,.42],[783.99,.46,.42]];
+  for(const [frequency,offset,length] of notes){
+   const oscillator=audioContext.createOscillator();
+   const volume=audioContext.createGain();
+   const time=start+offset;
+   oscillator.type='triangle';
+   oscillator.frequency.value=frequency;
+   volume.gain.setValueAtTime(.001,time);
+   volume.gain.linearRampToValueAtTime(.12,time+.025);
+   volume.gain.exponentialRampToValueAtTime(.001,time+length);
+   oscillator.connect(volume);
+   volume.connect(audioContext.destination);
+   oscillator.start(time);
+   oscillator.stop(time+length);
+  }
+ }catch{
+  // The written result remains available when audio cannot play.
+ }
+}
+const completionKey = 'letzte-schleusung-completed-at';
+const restartLockKey = 'letzte-schleusung-restart-lock-at';
+const restartDelay = 10 * 60 * 1000;
+let level, used, flipped, pendingGate, restartLockedAt, selectedStrip;
+function readTimestamp(key){
+ try{return Number(localStorage.getItem(key))||0;}catch{return 0;}
+}
+function saveTimestamp(key,timestamp){
+ try{
+  if(timestamp)localStorage.setItem(key,String(timestamp));
+  else localStorage.removeItem(key);
+ }catch{}
+}
+function renderRestart(){
+ const remaining=Math.max(0,Math.ceil((restartLockedAt+restartDelay-Date.now())/1000));
+ const locked=restartLockedAt>0;
+ const waiting=locked&&remaining>0;
+ const bonusActive=locked&&!waiting;
+ const showBonus=bonusActive&&!el('restartLock').hidden;
+ el('reset').disabled=waiting;
+ el('code').disabled=waiting;
+ el('checkCode').disabled=waiting;
+ el('restartLock').hidden=!waiting;
+ el('restartWait').hidden=!waiting;
+ el('restartReady').hidden=!bonusActive;
+ el('game').classList.toggle('bonus-active',bonusActive);
+ if(showBonus)el('bonusTitle').focus();
+ if(waiting)el('remaining').textContent=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');
+}
+function render(){
+ el('chamberTank').style.setProperty('--level',level*10+'%');
+ el('chamberLevel').textContent=level+' m';
+ for(const [id,open] of [['lowerGate',!used.includes('S')],['upperGate',used.includes('M')]]){
+  const gate=el(id);
+  gate.textContent=open?'Offen':'Geschlossen';
+  gate.setAttribute('data-open',String(open));
+  el(id+'Marker').setAttribute('data-open',String(open));
+ }
+ for(const strip of strips){
+  const card=el('card'+strip.id);
+  const done=used.includes(strip.id);
+  const [before,after]=flipped.has(strip.id)?[strip.after,strip.before]:[strip.before,strip.after];
+  card.classList.toggle('used',done);
+  card.querySelector('.pick').disabled=done||Boolean(pendingGate);
+  card.querySelector('.pick').setAttribute('aria-pressed',String(selectedStrip===strip));
+  card.querySelector('.values').textContent=before+' → '+after+' m';
+ }
+ el('history').textContent=used.length?used.length+' von '+strips.length+' Schaltungen erledigt.':'Noch kein Streifen eingesetzt.';
+ el('stripActions').hidden=!selectedStrip;
+ if(selectedStrip)el('inspectSelection').textContent='Streifen '+selectedStrip.id+' · '+selectedStrip.time;
+ for(const control of ['closeGate','openGate']){
+  const button=el(control);
+  button.disabled=pendingGate?.control!==control;
+  button.classList.toggle('primary',!button.disabled);
+ }
+ el('codePanel').hidden=used.length!==strips.length;
+ renderRestart();
+}
+for(const strip of strips){
+ const card=document.createElement('div');
+ card.id='card'+strip.id;
+ card.className='card';
+ card.innerHTML='<button class="pick" type="button"><strong>'+strip.time+'</strong><br><span class="tag">Streifen '+strip.id+' · Ziffer '+strip.digit+'</span><span class="values"></span></button>';
+ card.querySelector('.pick').onclick=()=>{
+  selectedStrip=strip;
+  el('inspect').open=false;
+  el('inspectStatus').textContent='';
+  el('feedback').textContent='Streifen '+strip.id+' ausgewählt.';
+  render();
+ };
+ el('cards').append(card);
+}
+function reset(){
+ level=2;used=[];flipped=new Set();pendingGate=null;selectedStrip=null;restartLockedAt=0;fanfarePlayed=false;
+ saveTimestamp(completionKey,0);
+ saveTimestamp(restartLockKey,0);
+ el('bonusForm').reset();el('bonusResult').textContent='';
+ el('inspect').open=false;el('inspectStatus').textContent='';
+ el('feedback').textContent='Das Boot ist in der Kammer. Ihr Pegel liegt auf derselben Höhe wie das Unterwasser.';
+ el('result').textContent='';el('codeForm').reset();el('codePanel').classList.remove('solved');render();
+}
+el('reset').onclick=()=>{
+ if(restartLockedAt){
+  if(Date.now()-restartLockedAt<restartDelay)return;
+  el('restartReady').scrollIntoView({block:'start'});
+  el('bonusAnswer').focus({preventScroll:true});
+  return;
+ }
+ reset();
+};
+el('bonusForm').onsubmit=event=>{
+ event.preventDefault();
+ if(!restartLockedAt||Date.now()-restartLockedAt<restartDelay)return;
+ if(el('bonusAnswer').value.trim()!=='0807'){
+  el('bonusResult').textContent='Diese Uhrzeit passt noch nicht zu allen drei Signalen.';
+  return;
+ }
+ reset();
+ el('feedback').textContent='Zusatzaufgabe gelöst. Du kannst von vorne beginnen.';
+ el('strips').focus();
+};
+el('insertStrip').onclick=()=>{if(selectedStrip)applyStrip(selectedStrip);};
+function applyStrip(strip){
+ if(pendingGate)return;
+ if(strip!==byTime[used.length]){
+  el('feedback').textContent='Der Streifen wurde nicht eingesetzt.';
+  render();
+  return;
+ }
+ const [before,after]=flipped.has(strip.id)?[strip.after,strip.before]:[strip.before,strip.after];
+ if(before!==level){
+  el('feedback').textContent='Die Schleusenkammer steht bei '+level+' m. Streifen '+strip.id+' beginnt bei '+before+' m.';
+  render();
+  return;
+ }
+ selectedStrip=null;
+ if(strip.control){
+  pendingGate=strip;
+  el('feedback').textContent=strip.prompt;
+  render();
+  el(strip.control).focus();
+  return;
+ }
+ completeStrip(strip,after);
+ el('strips').focus();
+}
+function completeStrip(strip,after){
+ used.push(strip.id);level=after;el('inspectStatus').textContent='';
+ if(used.length===strips.length){
+  saveTimestamp(completionKey,Date.now());
+ }
+ el('feedback').textContent=strip.event+(used.length===4?' Jetzt kannst du den Prüfcode bilden.':' Wähle den nächsten Streifen.');
+ render();
+}
+for(const control of ['closeGate','openGate']){
+ el(control).onclick=()=>{
+  if(pendingGate?.control!==control)return;
+  const strip=pendingGate;
+  pendingGate=null;
+  completeStrip(strip,level);
+  const next=byTime[used.length];
+  if(next)el('strips').focus();
+  else el('code').focus();
+ };
+}
+el('turn').onclick=()=>{
+ const id=selectedStrip?.id;
+ if(!id||used.includes(id))return;
+ if(flipped.has(id))flipped.delete(id);else flipped.add(id);
+ el('inspectStatus').textContent='Streifen '+id+' wird jetzt mit dem anderen Ende zuerst eingelesen.';
+ render();
+};
+el('codeForm').onsubmit=event=>{
+ event.preventDefault();
+ if(used.length!==strips.length||(restartLockedAt>0&&Date.now()-restartLockedAt<restartDelay))return;
+ const ok=el('code').value==='4167513';
+ if(ok){
+  restartLockedAt=0;
+  saveTimestamp(restartLockKey,0);
+  el('bonusForm').reset();
+  el('bonusResult').textContent='';
+ }else if(!restartLockedAt){
+  restartLockedAt=Date.now();
+  saveTimestamp(restartLockKey,restartLockedAt);
+ }
+ renderRestart();
+ el('codePanel').classList.toggle('solved',ok);
+ el('result').textContent=ok?'Bravo, du hast die Lösung! Gratuliere! Hier findest du den Cache:\n'+(finalCoordinates||'Finalkoordinaten folgen.'):'Der Code stimmt noch nicht. Prüfe die Reihenfolge der Kennziffern, die Minutenziffern und den Pegelanstieg.';
+ if(!ok)el(el('restartLock').hidden?'restartReady':'restartLock').scrollIntoView({block:'nearest'});
+ if(ok&&!fanfarePlayed){
+  fanfarePlayed=true;
+  playFanfare();
+ }
+};
+const previousCompletion=readTimestamp(completionKey);
+if(previousCompletion){
+ level=byTime.at(-1).after;
+ used=byTime.map(strip=>strip.id);
+ flipped=new Set(['R']);
+ pendingGate=null;
+ selectedStrip=null;
+ restartLockedAt=readTimestamp(restartLockKey);
+ el('feedback').textContent='Die Schleusung ist abgeschlossen. Die Fragen zum Prüfcode sind bereit.';
+ render();
+}else reset();
+setInterval(renderRestart,1000);
+</script>
+</html>
