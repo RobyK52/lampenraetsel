@@ -1997,7 +1997,9 @@ html&gt;body{padding:0}&lt;/style&gt;
       return equal;
     });
     root.querySelector(&#x27;.shadow-count&#x27;).textContent = count() + &#x27; von &#x27; + limit + &#x27; Klötzen&#x27;;
-    result.textContent = count() === limit &amp;&amp; matches.every(Boolean) ? &#x27;Gelöst! Alle drei Ansichten stimmen.&#x27; : &#x27;&#x27;;
+    const full = count() === limit;
+    result.textContent = full &amp;&amp; matches.every(Boolean) ? &#x27;Gelöst! Alle drei Ansichten stimmen.&#x27;
+      : full ? &#x27;Alle 16 Würfel sind verbaut. Wähle «Würfel entfernen», um einen umzusetzen.&#x27; : &#x27;&#x27;;
   }
   root.querySelector(&#x27;[data-reset]&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
     heights.fill(0);
