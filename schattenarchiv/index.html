@@ -1844,7 +1844,11 @@ html&gt;body{padding:0}&lt;/style&gt;
 })();
 &lt;/script&gt;
 &lt;div id=&quot;shadow-archive-plastic&quot;&gt;
-  &lt;h2&gt;Das Schattenarchiv – dritte Vorlage&lt;/h2&gt;
+  &lt;header class=&quot;archive-heading&quot;&gt;
+    &lt;p&gt;Vermessungsamt · 1936&lt;/p&gt;
+    &lt;h1&gt;Das Schattenarchiv&lt;/h1&gt;
+    &lt;p&gt;Rekonstruiere das Modell zu Grenzstein 17 anhand der drei Archivbilder.&lt;/p&gt;
+  &lt;/header&gt;
   &lt;div class=&quot;shadow-work&quot;&gt;
     &lt;div&gt;
       &lt;h3&gt;Baufläche&lt;/h3&gt;
@@ -1852,12 +1856,15 @@ html&gt;body{padding:0}&lt;/style&gt;
       &lt;div class=&quot;shadow-board&quot; aria-label=&quot;Baufläche mit sechzehn Feldern&quot;&gt;&lt;/div&gt;
       &lt;p class=&quot;shadow-edge&quot;&gt;Vorne&lt;/p&gt;
       &lt;p class=&quot;shadow-count&quot; aria-live=&quot;polite&quot;&gt;0 von 16 Klötzen&lt;/p&gt;
+      &lt;div class=&quot;archive-controls&quot;&gt;
+&lt;button class=&quot;btn&quot; type=&quot;button&quot; data-remove aria-pressed=&quot;false&quot;&gt;Würfel entfernen&lt;/button&gt;
+  &lt;button class=&quot;btn&quot; type=&quot;button&quot; data-reset&gt;Neu beginnen&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;p class=&quot;shadow-result&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
     &lt;/div&gt;
     &lt;div class=&quot;shadow-views&quot;&gt;&lt;/div&gt;
   &lt;/div&gt;
-  &lt;button class=&quot;btn&quot; type=&quot;button&quot; data-remove aria-pressed=&quot;false&quot;&gt;Würfel entfernen&lt;/button&gt;
-  &lt;button class=&quot;btn&quot; type=&quot;button&quot; data-reset&gt;Neu beginnen&lt;/button&gt;
-  &lt;p class=&quot;shadow-result&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+
 &lt;/div&gt;
 &lt;style&gt;
 #shadow-archive-plastic .shadow-work{display:flex;flex-wrap:wrap;align-items:start;gap:20px;margin-top:14px}
@@ -1889,6 +1896,57 @@ html&gt;body{padding:0}&lt;/style&gt;
 #shadow-archive-plastic .shadow-cell.on{background:var(--foreground)}
 #shadow-archive-plastic .shadow-count,#shadow-archive-plastic .shadow-result{margin-top:10px}
 #shadow-archive-plastic .shadow-solved{font-size:clamp(1.35rem,4vw,2.15rem);font-weight:700;white-space:pre-line;color:var(--foreground)}
+
+#shadow-archive-plastic{
+  --archive-ink:#3c2b20;--archive-muted:#675344;--archive-gold:#e4bd81;
+  box-sizing:border-box;max-width:1080px;margin:0 auto;padding:clamp(14px,4vw,42px);
+  color:#fff1d9;background:radial-gradient(ellipse at 30% 0%,#61442f,#2b201b 67%,#211916);
+  border:1px solid #6e5039;border-radius:16px;
+}
+#shadow-archive-plastic .archive-heading{border-bottom:1px solid #8a674a;padding-bottom:20px}
+#shadow-archive-plastic .archive-heading h1{
+  font:normal clamp(2.15rem,6vw,4rem)/1.02 Georgia,serif;margin:.12em 0 .2em;color:#fff1d9;
+}
+#shadow-archive-plastic .archive-heading p:first-child{color:var(--archive-gold);letter-spacing:.14em;text-transform:uppercase;font-size:.78rem}
+#shadow-archive-plastic .archive-heading p:last-child{color:#e6d4b9}
+#shadow-archive-plastic h3{font:normal 1.35rem Georgia,serif;margin:0 0 7px}
+#shadow-archive-plastic .shadow-work{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(14px,3vw,32px);margin-top:24px}
+#shadow-archive-plastic .shadow-work &gt; div:first-child{width:100%;max-width:440px}
+#shadow-archive-plastic .shadow-board{
+  padding:6px;gap:5px;border-radius:10px;background:#211813;
+  border:1px solid #97714b;box-shadow:0 8px 22px #130d0990;
+}
+#shadow-archive-plastic .shadow-board .stack-field{
+  min-width:0;min-height:0;background:radial-gradient(ellipse at 28% 18%,#926b49,#69482f);
+  border-color:#b0885d;color:#fff0d4;box-shadow:inset 0 1px 2px #e7c49755;
+}
+#shadow-archive-plastic .shadow-board .stack-field:hover{background:#a17b54}
+#shadow-archive-plastic .shadow-board .stack-field:focus-visible{outline-color:var(--archive-gold)}
+#shadow-archive-plastic .stack-count{right:5px;top:3px;text-shadow:0 1px 2px #281709}
+#shadow-archive-plastic .shadow-edge{color:#e8d5b9}
+#shadow-archive-plastic .shadow-count{color:#f2d5a7}
+#shadow-archive-plastic .shadow-views{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+#shadow-archive-plastic .shadow-views section{
+  color:var(--archive-ink);background:radial-gradient(ellipse at 20% 10%,#fff1d7,#e9d3af);
+  border:1px solid #c7a677;border-radius:8px;padding:12px 15px;
+  box-shadow:0 4px 12px #130d0955;
+}
+#shadow-archive-plastic .shadow-pair{gap:clamp(14px,4vw,36px);color:var(--archive-muted)}
+#shadow-archive-plastic .shadow-grid{width:max-content;grid-template-columns:repeat(4,16px)}
+#shadow-archive-plastic .shadow-cell{width:16px;height:16px;background:#dfc79f;border-color:#b89a70}
+#shadow-archive-plastic .shadow-cell.on{background:#3c3028;border-color:#3c3028}
+#shadow-archive-plastic .shadow-views section &gt; p{margin-top:5px;color:var(--archive-muted)}
+#shadow-archive-plastic .shadow-views section &gt; p.matches{color:#315736;font-weight:700}
+#shadow-archive-plastic .archive-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#shadow-archive-plastic .archive-controls .btn{background:#442f23;color:#fff1d9;border:1px solid #a47b55}
+#shadow-archive-plastic .archive-controls .btn[aria-pressed=&quot;true&quot;]{background:var(--archive-gold);color:#2d1d13}
+#shadow-archive-plastic .shadow-result{color:#fff1d9}
+#shadow-archive-plastic .shadow-result:empty{display:none}
+#shadow-archive-plastic .shadow-solved{padding:12px;background:#4d3526;border:1px solid #c29a65;border-radius:8px}
+@media(max-width:650px){
+  #shadow-archive-plastic .shadow-work{grid-template-columns:minmax(0,1fr)}
+  #shadow-archive-plastic .shadow-views{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}
+}
 &lt;/style&gt;
 &lt;script&gt;
 (() =&gt; {
@@ -2019,6 +2077,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       draw(current[index]);
       const equal = goals[index].every((value,cell) =&gt; value === current[index][cell]);
       status.textContent = equal ? &#x27;Passt ✓&#x27; : &#x27;Passt noch nicht&#x27;;
+      status.classList.toggle(&#x27;matches&#x27;, equal);
       return equal;
     });
     root.querySelector(&#x27;.shadow-count&#x27;).textContent = count() + &#x27; von &#x27; + limit + &#x27; Klötzen&#x27;;
