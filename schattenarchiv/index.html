@@ -1964,11 +1964,9 @@ html&gt;body{padding:0}&lt;/style&gt;
         heights[index] -= 1;
         removing = false;
         remove.setAttribute(&#x27;aria-pressed&#x27;, &#x27;false&#x27;);
+      } else if (heights[index] === maxHeight) {
+        heights[index] = 0;
       } else {
-        if (heights[index] === maxHeight) {
-          result.textContent = &#x27;Auf dieses Feld passen höchstens drei Würfel.&#x27;;
-          return;
-        }
         if (count() === limit) {
           result.textContent = &#x27;Alle 16 Würfel sind verbaut. Wähle «Würfel entfernen», um einen umzusetzen.&#x27;;
           return;
