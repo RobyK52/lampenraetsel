@@ -2031,10 +2031,34 @@ html&gt;body{padding:0}&lt;/style&gt;
         }
         heights[index] += 1;
       }
+      playTap();
       render();
     });
     return button;
   });
+  let tapAudio;
+  function playTap() {
+    const AudioEngine = window.AudioContext || window.webkitAudioContext;
+    if (!AudioEngine) return;
+    try {
+      tapAudio ||= new AudioEngine();
+      if (tapAudio.state === &#x27;suspended&#x27;) void tapAudio.resume().catch(() =&gt; {});
+      const time = tapAudio.currentTime + .005;
+      const tone = tapAudio.createOscillator();
+      const volume = tapAudio.createGain();
+      tone.type = &#x27;triangle&#x27;;
+      tone.frequency.setValueAtTime(490, time);
+      tone.frequency.exponentialRampToValueAtTime(170, time + .05);
+      volume.gain.setValueAtTime(.001, time);
+      volume.gain.exponentialRampToValueAtTime(.075, time + .004);
+      volume.gain.exponentialRampToValueAtTime(.001, time + .065);
+      tone.connect(volume).connect(tapAudio.destination);
+      tone.start(time);
+      tone.stop(time + .07);
+    } catch {
+      // The board remains playable if sound is unavailable.
+    }
+  }
   function playFanfare() {
     const AudioEngine = window.AudioContext || window.webkitAudioContext;
     if (!AudioEngine) return;
