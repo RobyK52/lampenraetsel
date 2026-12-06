@@ -2109,7 +2109,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     const solved = full &amp;&amp; matches.every(Boolean);
     const wasSolved = result.classList.contains(&#x27;shadow-solved&#x27;);
     result.classList.toggle(&#x27;shadow-solved&#x27;, solved);
-    result.textContent = solved ? &quot;Bravo, super gemacht!\nDer Final liegt bei N47° 23.299&#x27; E8° 33.231&#x27;&quot;
+    result.textContent = solved ? &quot;Bravo, super gemacht!\nDer Final liegt bei N47° N47° 23.474&#x27; E8° 33.741&#x27;&#x27; E8° 23.474&#x27;&quot;
       : full ? &#x27;Alle 16 Würfel sind verbaut. Wähle «Würfel entfernen», um einen umzusetzen.&#x27; : &#x27;&#x27;;
     if (solved &amp;&amp; !wasSolved) playFanfare();
   }
