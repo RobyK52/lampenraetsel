@@ -284,7 +284,7 @@ el('codeForm').onsubmit=event=>{
  }
  renderRestart();
  el('codePanel').classList.toggle('solved',ok);
- el('result').textContent=ok?'Bravo, du hast die Lösung! Gratuliere! Hier findest du den Cache:\n'+(finalCoordinates||'Finalkoordinaten folgen.'):'Der Code stimmt noch nicht. Prüfe die Reihenfolge der Kennziffern, die Minutenziffern und den Pegelanstieg.';
+ el('result').textContent=ok?'Bravo, du hast die Lösung! Gratuliere! Hier findest du den Cache:\n'+(finalCoordinates||'Finalkoordinaten folgen.')+'\nflotte Cacher haben immer einen Notlogstreifen dabei!':'Der Code stimmt noch nicht. Prüfe die Reihenfolge der Kennziffern, die Minutenziffern und den Pegelanstieg.';
  if(!ok)el(el('restartLock').hidden?'restartReady':'restartLock').scrollIntoView({block:'nearest'});
  if(ok&&!fanfarePlayed){
   fanfarePlayed=true;
