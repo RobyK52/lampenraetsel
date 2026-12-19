@@ -223,7 +223,7 @@ check.addEventListener('click', () => {
   if (selected.size !== 2) return;
   const depths = combine(...selected);
   if (fitsLock(depths)) {
-    setFeedback('hit', 'Das Schloss ist offen! In der Kassette stehen die fehlenden Ziffern. Nord = 276 · Ost = 499');
+    setFeedback('hit', 'Das Schloss ist offen! In der Kassette stehen die fehlenden Ziffern. Nord = 276 · Ost = 499\nflotte Cacher haben immer einen Notlogstreifen dabei!');
   } else {
     setFeedback('miss', 'Das Schloss bleibt zu. Dieses Profil erfüllt die drei Hinweise nicht gleichzeitig.');
   }
