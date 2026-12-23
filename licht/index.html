@@ -140,6 +140,7 @@ main{padding:14px 8px}.cabinet{padding:10px}.eyebrow{font-size:.6rem}
       <div class="sensor magenta" id="sViolet"><i></i><span id="outputLabel">MAGENTA-AUSGANG</span></div>
     </div>
     <div class="controls">
+      <button class="ctrl" id="sound" aria-pressed="true">TON AN</button>
       <button class="ctrl" id="reset">STUFE NEU</button>
       <button class="ctrl" id="newLayout" hidden>NEUE ANLAGE</button>
       <button class="ctrl test" id="test" hidden>LICHTTEST</button>
@@ -291,7 +292,7 @@ function place(){
       if(solvedLevels[levelIndex])return;
       const L=levels[levelIndex];
       if(!L.live&&moves>=L.budget){$('message').textContent=testsLeft?'Keine Drehungen mehr. Du kannst noch einen Lichttest machen oder die Stufe neu starten.':'Keine Versuche mehr. Starte diese Stufe neu.';return}
-      clearTimeout(pulseTimer);m.o^=1;moves++;refreshStatus();place();
+      playSound();clearTimeout(pulseTimer);m.o^=1;moves++;refreshStatus();place();
       if(L.live)draw();else{clearRays();$('message').textContent='Spiegel eingestellt. Nutze einen Lichttest, wenn du bereit bist.'}
     };
     grid.appendChild(b);
@@ -481,12 +482,44 @@ function drawCascade(L){
   if(solved&&!solvedLevels[levelIndex])completeLevel();
   return solved;
 }
+let audioCtx, soundOn=true;
+function playSound(win=false){
+  if(!soundOn)return;
+  try{
+    const ctx=audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+    const start=ctx.currentTime+.01;
+    function tone(hz,delay,length,volume,type){
+      const osc=ctx.createOscillator(),gain=ctx.createGain(),t=start+delay;
+      osc.type=type;osc.frequency.value=hz;
+      gain.gain.setValueAtTime(0,t);
+      gain.gain.linearRampToValueAtTime(volume,t+.005);
+      gain.gain.exponentialRampToValueAtTime(.0001,t+length);
+      osc.connect(gain).connect(ctx.destination);osc.start(t);osc.stop(t+length);
+    }
+    if(!win){tone(1250,0,.035,.085,'triangle');tone(480,.009,.05,.07,'sine');return}
+    [392,523.25,659.25,784,659.25,784,1046.5].forEach((f,i)=>{
+      const t=[0,.14,.28,.42,.72,.86,1.04][i],d=i===6?1.6:i===3?.5:.28;
+      tone(f,t,d,.16,'triangle');tone(f/2,t,d,.08,'sine');
+    });
+    [523.25,659.25,784].forEach(f=>tone(f,1.04,1.6,.055,'triangle'));
+  }catch(e){/* Spielen bleibt auch ohne Web Audio möglich. */}
+}
+$('sound').onclick=()=>{
+  soundOn=!soundOn;
+  $('sound').textContent=soundOn?'TON AN':'TON AUS';
+  $('sound').setAttribute('aria-pressed',String(soundOn));
+  if(!soundOn&&audioCtx){audioCtx.close().catch(()=>{});audioCtx=null}
+  if(soundOn)playSound();
+};
+['reset','newLayout','test','next'].forEach(id=>$(id).addEventListener('click',()=>playSound()));
 function completeLevel(){
   solvedLevels[levelIndex]=true;updateDots();$('message').className='message success';
   if(levelIndex<2){
     $('message').textContent='Stufe '+roman(levelIndex+1)+' bestanden. Die nächste Stufe ist freigegeben.';
     $('next').hidden=false;
   }else{
+    playSound(true);
     $('coord').textContent='N 47° 23.652′  E 008° 33.272′';$('coord').className='coord revealed';
     $('message').innerHTML='Gratuliere, du hast alle drei Stufen bestanden! Viel Erfolg beim Suchen und Happy Caching!';
   }
