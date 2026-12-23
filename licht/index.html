@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Das Licht kennt den Weg</title>
+  <style>
+    :root{--gold:#d8b66b;--ink:#ece5d5;--muted:#8f9da0;--red:#ff3e46;--blue:#35a9ff;--green:#55ef8a;--magenta:#ff4fd8;--yellow:#ffe45c;--cyan:#4ffcff;--white:#fffce7}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:radial-gradient(circle at 50% 12%,#263438 0,#101719 42%,#070b0c 100%);overflow-x:hidden}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.28;background:repeating-linear-gradient(0deg,transparent 0 3px,#000 4px)}
+    main{width:min(1180px,100%);margin:auto;padding:clamp(14px,3.5vw,42px)}
+    header{text-align:center;margin-bottom:18px}
+    .eyebrow{color:var(--gold);letter-spacing:.28em;font-size:.78rem;text-transform:uppercase}
+    h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(2rem,5.5vw,4.2rem);margin:.2rem 0 .25rem;text-shadow:0 2px 18px #000}
+    .subtitle{color:var(--muted);font-size:clamp(.88rem,2vw,1.02rem);margin:0}
+    .intro{color:#b9c2c4;font-size:clamp(.78rem,1.8vw,.94rem);margin:.7rem auto 0;max-width:760px}.intro strong{color:var(--gold)}
+    .cabinet{border:1px solid #75623a;border-radius:18px;padding:clamp(10px,2.2vw,22px);background:linear-gradient(145deg,#20292c,#0c1113 72%);box-shadow:0 28px 70px #000b,inset 0 0 0 5px #090c0d,inset 0 0 35px #000}
+    .topline{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-bottom:13px;color:#aeb9bb;font-size:.8rem}
+    .topline>*:last-child{text-align:right}.lamp{display:inline-block;width:10px;height:10px;border-radius:50%;background:#72ff83;box-shadow:0 0 13px #52ff6a;margin-right:7px}
+    .stage-dots{display:flex;gap:8px;justify-content:center}
+    .stage-dots i{width:13px;height:13px;border-radius:50%;background:#293235;border:1px solid #596468;box-shadow:inset 0 0 4px #000}
+    .stage-dots i.done{background:#8cff8a;box-shadow:0 0 12px #52ff6a}.stage-dots i.active{border-color:var(--gold);box-shadow:0 0 10px var(--gold)}
+    .board-wrap{position:relative;aspect-ratio:10/8;min-height:330px;border:1px solid #3b494d;border-radius:10px;overflow:hidden;background:radial-gradient(circle at center,#152126,#070c0e 76%);box-shadow:inset 0 0 45px #000}
+    .grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(8,1fr);background-image:linear-gradient(#26333788 1px,transparent 1px),linear-gradient(90deg,#26333788 1px,transparent 1px);background-size:10% 12.5%}
+    svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+    .beam{fill:none;stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-linecap:round;opacity:.98;filter:drop-shadow(0 0 5px currentColor)}
+    .beam.feeder{stroke-width:1.2;opacity:.98;stroke-dasharray:none}
+    .beam.guide{stroke-width:1.2;opacity:.62;stroke-dasharray:7 7;filter:none}
+    .beam.output{stroke-width:4;opacity:1;stroke-dasharray:none}
+    .beam.red{stroke:var(--red)}.beam.blue{stroke:var(--blue)}.beam.green{stroke:var(--green)}.beam.magenta{stroke:var(--magenta);stroke-width:2}.beam.yellow{stroke:var(--yellow);stroke-width:2}.beam.cyan{stroke:var(--cyan);stroke-width:2}.beam.white{stroke:var(--white);stroke-width:2}
+    .beam.guide.magenta{stroke:var(--magenta);stroke-width:1.2}.beam.output.magenta{stroke:var(--magenta);stroke-width:4}
+    .beam.guide.white{stroke:var(--white);stroke-width:1.2}.beam.output.white{stroke:var(--white);stroke-width:4}
+    .mirror,.mixer{position:relative;z-index:3;align-self:center;justify-self:center;width:65%;aspect-ratio:1;border:0;background:#182226;border-radius:50%;box-shadow:0 0 0 1px #526066,0 5px 12px #000;touch-action:manipulation}
+    .mirror{cursor:pointer;color:#e9f4f4}
+    .mirror:after{content:"";position:absolute;width:72%;height:5px;left:14%;top:calc(50% - 2px);border-radius:5px;background:linear-gradient(#fff,#88a2aa);box-shadow:0 0 8px #dff;transform:rotate(var(--angle));transition:transform .16s ease}
+    .mirror:before{content:"";position:absolute;inset:5%;border-radius:50%;border:1px solid transparent;transition:.2s}.mirror:hover:before{border-color:#83999f}
+    .mirror:disabled{cursor:default;border-radius:20%;opacity:.65;box-shadow:0 0 0 1px #879499}.mirror:disabled:before{display:none}.mirror:not(:disabled):active{transform:scale(.92)}
+    .mixer{background:radial-gradient(circle,#fff 0 5%,var(--mix-core,#5b395e) 8%,#27182a 46%,#101517 48%);box-shadow:0 0 0 2px #7b5d7f}
+    .mixer:after{content:attr(data-label);position:absolute;left:50%;top:-22px;transform:translateX(-50%);color:#b9a1c0;font-size:.72rem;letter-spacing:.12em;text-shadow:0 1px 4px #000}
+    .mixer.cascade:before{content:"→";position:absolute;right:-29px;top:50%;transform:translateY(-53%);color:var(--magenta);font-size:1.25rem;font-weight:bold;text-shadow:0 0 5px #000,0 0 8px currentColor;pointer-events:none}
+    .mixer.cascade.final:before{color:var(--white)}
+    .mixer.final{box-shadow:0 0 0 2px #8b896e}
+    .mixer.active{animation:pulse 1.15s infinite;box-shadow:0 0 12px #fff,0 0 32px var(--mix-color,var(--magenta))}.mixer.final.active{box-shadow:0 0 12px #fff,0 0 34px var(--mix-color,var(--white))}
+    @keyframes pulse{50%{filter:brightness(1.65)}}
+    .source,.target{position:absolute;z-index:4;display:flex;align-items:center;font-size:.7rem;letter-spacing:.08em;transform:translateY(-50%)}
+    .source{left:6px}.target{right:5px;color:var(--magenta);opacity:.68}
+    .source:before,.target:before{content:"";width:14px;height:14px;border-radius:50%;margin:0 7px;background:currentColor;box-shadow:0 0 20px currentColor}
+    .source:after{content:"";position:absolute;left:7px;top:50%;width:26px;height:26px;border:1px solid currentColor;border-radius:50%;transform:translate(-50%,-50%);opacity:.38;animation:sourcePulse 1.5s ease-out infinite}
+    .source.green:after{left:50%;top:7px}
+    @keyframes sourcePulse{0%{scale:.45;opacity:.65}100%{scale:1.35;opacity:0}}
+    .source.red{color:var(--red)}.source.blue{color:var(--blue)}.source.green{color:var(--green);left:50%;top:5px;transform:translateX(-50%);flex-direction:column}.source.green:before{margin:5px 0}.target.white{color:var(--white)}.target.on{opacity:1}.target:before{order:2}
+    .panels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:13px}.panels.four{grid-template-columns:repeat(4,1fr)}
+    .sensor{border:1px solid #344247;border-radius:8px;padding:11px;background:#0b1113;display:flex;gap:10px;align-items:center;color:#748083;font-size:.86rem}
+    .sensor i{width:13px;height:13px;flex:none;border-radius:50%;background:#30383a;box-shadow:inset 0 0 3px #000}
+    .sensor.red.on{color:#ffd2d2;border-color:#7b3434}.sensor.red.on i{background:var(--red);box-shadow:0 0 15px var(--red)}
+    .sensor.blue.on{color:#cbe9ff;border-color:#28587d}.sensor.blue.on i{background:var(--blue);box-shadow:0 0 15px var(--blue)}
+    .sensor.green.on{color:#d5ffe3;border-color:#2c7448}.sensor.green.on i{background:var(--green);box-shadow:0 0 15px var(--green)}
+    .sensor.magenta.on{color:#ffd6f6;border-color:#8d3f79}.sensor.magenta.on i{background:var(--magenta);box-shadow:0 0 15px var(--magenta)}
+    .sensor.white.on{color:#fffde8;border-color:#8d8a6a}.sensor.white.on i{background:var(--white);box-shadow:0 0 15px var(--white)}
+    .controls{display:flex;justify-content:center;gap:11px;margin:17px 0 2px;flex-wrap:wrap}
+    button.ctrl{border:1px solid #7a663d;border-radius:6px;background:linear-gradient(#2b2c27,#171815);color:#eadfbf;padding:11px 18px;font:inherit;cursor:pointer;min-width:135px}
+    button.ctrl:active{transform:translateY(1px)}button.test{border-color:#32688a;color:#d3efff;box-shadow:0 0 16px #329be833}button.next{border-color:#76518a;color:#ecd7ff;box-shadow:0 0 16px #8c42b533}[hidden]{display:none!important}
+    .archive{text-align:center;margin-top:18px;border-top:1px solid #324044;padding-top:17px}
+    .archive .label{color:var(--gold);font-size:.74rem;letter-spacing:.22em}
+    .coord{font-size:clamp(1.05rem,3.4vw,1.85rem);margin:7px 0;color:#657073;filter:blur(2px);user-select:none}.coord.revealed{user-select:text;filter:none;color:#f6f0dd;text-shadow:0 0 12px #fff7}
+    .message{min-height:1.4em;color:#8e9a9d;font-family:Georgia,serif;font-style:italic}.message.success{color:#dcbfff}
+    .flash{animation:flash .45s ease}@keyframes flash{50%{filter:brightness(1.7)}}
+    @media(max-width:650px){
+      main{padding:10px}.cabinet{padding:9px}.board-wrap{min-height:300px}.topline{font-size:.67rem}.mirror{width:74%}.source,.target{font-size:0}.panels,.panels.four{grid-template-columns:1fr}.sensor{padding:9px;font-size:.78rem}button.ctrl{min-width:120px;padding:10px}.coord{font-size:1rem}
+    }
+  #statusMeta{display:grid;gap:3px;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.3}
+    #statusMeta b{color:var(--gold);font-size:1.12em}
+    #statusMeta .empty{color:#ff9588}
+    @media(max-width:600px){.topline{grid-template-columns:1fr auto;gap:5px}.stage-dots{grid-row:2;justify-content:start}#statusMeta{grid-column:2;grid-row:1/3}}
+  body{background:radial-gradient(ellipse at 12% 0,#172834,transparent 55%),radial-gradient(ellipse at 94% 70%,#241529,transparent 52%),#070e14}
+main{max-width:1000px;padding:22px 20px}
+header{position:relative}
+h1{font-size:clamp(2rem,5vw,3.7rem);letter-spacing:-.035em}
+.eyebrow{font-size:.72rem;letter-spacing:.18em}
+.subtitle,.intro{line-height:1.4;color:#c1cdd2}
+.intro{margin-top:5px}
+.cabinet{background:linear-gradient(140deg,#192831,#0d171f 73%);border-color:#66717a;padding:18px}
+.board-wrap{background:radial-gradient(ellipse,#112631,#060e16);border-color:#405664}
+.topline{color:#d0dae0;line-height:1.5}
+.sensor{color:#a3b6c2;font-size:.76rem}
+.controls .ctrl{font-size:.82rem;letter-spacing:.05em;border-radius:8px}
+.controls .ctrl:hover,.controls .ctrl:focus-visible{border-color:white;filter:brightness(1.3)}
+.controls .test,.controls .next{background:#d8b66b;color:#161407;border-color:#f9df9f;font-weight:bold}
+.message{color:#c8d3d8;font-size:1.05rem;line-height:1.45}
+footer{text-align:center;color:#abb7bb;font-size:.75rem;letter-spacing:.16em;padding:18px 0}
+footer a{display:inline-block;color:var(--gold);padding:12px 16px;border:1px solid currentColor;border-radius:8px;text-decoration:none;letter-spacing:.04em;margin-bottom:14px;font-size:.9rem}footer a:hover{background:#ffffff12}footer strong{color:var(--gold)}
+@media(min-width:900px){
+main{max-width:1140px}
+.cabinet{display:grid;grid-template-columns:minmax(0,1fr) 240px;grid-template-rows:auto auto auto 1fr;gap:14px 22px}
+.topline{grid-column:1/-1;margin:0}
+.board-wrap{grid-column:1;grid-row:2/5;width:100%;align-self:center}
+.panels,.panels.four{grid-template-columns:1fr;margin:0;gap:6px}
+.controls{margin:0;display:grid;gap:8px}
+.archive{margin:0;align-self:start}
+.coord{font-size:1rem;line-height:1.6}
+.archive .label{font-size:.7rem}
+}
+@media(max-width:650px){
+main{padding:14px 8px}.cabinet{padding:10px}.eyebrow{font-size:.6rem}
+.panels,.panels.four{grid-template-columns:repeat(2,1fr);gap:5px}
+.sensor{font-size:.67rem;padding:7px;gap:6px}.sensor:last-child:nth-child(odd){grid-column:1/-1}
+.controls .ctrl{padding:10px;font-size:.73rem}
+.mixer.cascade:before{right:-14px;font-size:1rem}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">Optisches Prüfverfahren 47–008 · RobyK</div>
+    <h1>Das Licht kennt den Weg</h1>
+    <p class="subtitle">Drei Rätselstufen. Immer mehr Spiegel. Nur im Zielpunkt vereintes Licht führt dich weiter.</p>
+    <p class="intro">Klicke auf einen runden Spiegel, um ihn zu drehen. <strong>M</strong> bezeichnet den dichroitischen Strahlkombinierer.<span id="fixedHint" hidden> Eckige Spiegel sind fest. Nur runde Spiegel lassen sich drehen.</span></p>
+  </header>
+  <section class="cabinet">
+    <div class="topline">
+      <span><b class="lamp"></b><span id="stageName">STUFE I</span></span>
+      <span class="stage-dots"><i id="dot0"></i><i id="dot1"></i><i id="dot2"></i></span>
+      <span id="statusMeta" role="status" aria-atomic="true"></span>
+    </div>
+    <div class="board-wrap" id="board">
+      <svg id="rays" viewBox="0 0 1000 800" preserveAspectRatio="none"></svg>
+      <div class="grid" id="grid"></div>
+      <div class="source red" id="redSource">ROT</div>
+      <div class="source blue" id="blueSource">BLAU</div>
+      <div class="source green" id="greenSource" hidden>GRÜN</div>
+      <div class="target" id="target">AUSGANG</div>
+    </div>
+    <div class="panels" id="panels">
+      <div class="sensor red" id="sRed"><i></i><span>ROTER KANAL</span></div>
+      <div class="sensor blue" id="sBlue"><i></i><span>BLAUER KANAL</span></div>
+      <div class="sensor green" id="sGreen" hidden><i></i><span>GRÜNER KANAL</span></div>
+      <div class="sensor magenta" id="sViolet"><i></i><span id="outputLabel">MAGENTA-AUSGANG</span></div>
+    </div>
+    <div class="controls">
+      <button class="ctrl" id="reset">STUFE NEU</button>
+      <button class="ctrl" id="newLayout" hidden>NEUE ANLAGE</button>
+      <button class="ctrl test" id="test" hidden>LICHTTEST</button>
+      <button class="ctrl next" id="next" hidden>NÄCHSTE STUFE</button>
+    </div>
+    <div class="archive">
+      <div class="label">KOORDINATENARCHIV</div>
+      <div class="coord" id="coord">N 47° 23.??? &nbsp; E 008° 33.???</div>
+      <div class="message" id="message">Stufe I wartet auf zwei Lichtsignale.</div>
+    </div>
+  </section>
+<footer><a href="https://coord.info/GCC1QFY" target="_blank" rel="noopener">← Zurück zum Listing · GCC1QFY</a><br>GEOCACHING · <strong>RobyK</strong> · ZÜRICH</footer>
+</main>
+<script>
+const W=10,H=8;
+const levels=[
+  {
+    name:'STUFE I · KALIBRIERUNG', redRow:1, blueRow:6, mixer:[7,3],
+    mirrors:[
+      [2,1,0,1],[2,3,0,0],[5,6,1,0],[5,4,1,1],[7,4,1,0],
+      [0,4,1,1],[3,0,0,1],[4,2,1,0],[8,1,0,0],[9,6,1,1],[3,7,0,0]
+    ],
+    live:true, pathCount:5, sourcePaths:[[0,2],[2,5]], minChanges:2, buffer:0, testLimit:99
+  },
+  {
+    name:'STUFE II · SYNCHRONISATION', redRow:0, blueRow:7, mixer:[8,3],
+    mirrors:[
+      [2,0,0,1],[2,2,0,0],[5,2,0,1],[5,3,0,0],
+      [3,7,1,0],[3,5,1,0],[6,5,1,0],[6,4,1,0],[8,4,1,0],
+      [0,3,1,1],[1,6,0,0],[4,0,1,0],[4,7,0,1],[7,1,1,1],[9,0,0,0],[9,6,1,0]
+    ],
+    live:false, pathCount:9, sourcePaths:[[0,4],[4,9]], minChanges:5, buffer:1, testLimit:3
+  },
+  {
+    name:'STUFE III · KASKADEN-SYNCHRONISATION', redRow:1, blueRow:6, greenCol:5, mixer1:[4,3], mixer2:[8,6],
+    mirrors:[
+      [1,1,0,1],[1,4,0,1],[3,4,1,0],[3,3,1,0],
+      [2,6,1,0],[2,5,1,0],[4,5,1,0],
+      [6,3,0,1],[6,5,0,1],[7,5,0,1],[7,6,0,1],
+      [5,1,0,1],[8,1,0,1],
+      [1,0,1,0],[4,0,1,0],[0,0,1,0],
+      [2,7,1,0],[8,7,0,0],[0,7,0,0],
+      [3,1,1,0],
+      [6,2,0,0],[9,2,1,0],
+      [9,4,0,0],[0,5,1,0],[2,3,0,0]
+    ],
+    live:false, pathCount:13, sourcePaths:[[0,4],[4,7],[11,13]], minChanges:8, rotationLimit:15, testLimit:2
+  }
+];
+const stage3Layouts=[
+  {redRow:levels[2].redRow,blueRow:levels[2].blueRow,greenCol:levels[2].greenCol,mixer1:levels[2].mixer1,mixer2:levels[2].mixer2,mirrors:levels[2].mirrors},
+  {
+    redRow:2,blueRow:6,greenCol:1,mixer1:[5,4],mixer2:[8,2],
+    mirrors:[
+      [1,2,0,1],[1,3,0,1],[3,3,0,1],[3,4,0,1],
+      [3,6,1,0],[3,5,1,0],[5,5,1,0],
+      [6,4,0,1],[6,6,0,1],[7,6,1,0],[7,2,1,0],
+      [1,1,0,1],[8,1,0,1],
+      [3,7,1,0],[8,7,0,0],[0,7,1,0],[0,1,0,0],
+      [4,2,1,0],[9,2,0,0],[2,0,1,0],[9,5,0,0],[0,4,1,0],[4,7,0,0],[2,4,1,0]
+    ]
+  },
+  {
+    redRow:5,blueRow:1,greenCol:4,mixer1:[3,3],mixer2:[8,5],
+    mirrors:[
+      [1,5,1,0],[1,4,1,0],[3,4,1,0],
+      [1,1,0,1],[1,2,0,1],[2,2,0,1],[2,3,0,1],
+      [5,3,0,1],[5,6,0,1],[7,6,1,0],[7,5,1,0],
+      [4,1,0,1],[8,1,0,1],
+      [1,6,1,0],[4,6,1,0],[1,0,0,0],[3,0,0,0],[3,1,1,0],
+      [5,2,0,0],[9,2,1,0],[0,7,0,0],[9,7,1,0],[0,3,0,0],[9,4,1,0]
+    ]
+  }
+];
+let currentLayoutIndex=Number(sessionStorage.getItem('lichtanlage'));
+if(!Number.isInteger(currentLayoutIndex)||currentLayoutIndex<0||currentLayoutIndex>=stage3Layouts.length)currentLayoutIndex=-1;
+let levelIndex=0,moves=0,testsLeft=0,mirrors=[],solvedLevels=[false,false,false],pulseTimer=null;
+const grid=document.getElementById('grid'),svg=document.getElementById('rays');
+const $=id=>document.getElementById(id);
+
+const subtitle=document.querySelector('.subtitle');
+const defaultSubtitle=subtitle.textContent;
+function loadLevel(index,newLayout=false){
+  subtitle.textContent=index===1?'Die Verbindungslinien leuchten nur auf, wenn du die Taste «Lichttest» drückst. In Stufe 2 hast du drei Versuche.':
+    index===2?'Stufe 3: Schalte die Spiegel so, dass die vom M1 und M2 austretenden Farben stimmen! 8’192 Varianten':defaultSubtitle;
+  clearTimeout(pulseTimer);levelIndex=index;moves=0;
+  if(index===2){
+    if(currentLayoutIndex<0||newLayout){
+      let next=currentLayoutIndex;
+      while(next===currentLayoutIndex)next=Math.floor(Math.random()*stage3Layouts.length);
+      currentLayoutIndex=next;
+      sessionStorage.setItem('lichtanlage',currentLayoutIndex);
+    }
+    Object.assign(levels[2],stage3Layouts[currentLayoutIndex]);
+  }
+  const L=levels[index];
+  testsLeft=L.testLimit;
+  $('fixedHint').hidden=!L.mixer1;
+  let orientations,needed,openSourcePath;
+  do{
+    orientations=L.mirrors.map((m,i)=>L.mixer1&&i>=L.pathCount?m[2]:(Math.random()<.5?0:1));
+    needed=orientations.slice(0,L.pathCount).reduce((sum,o,i)=>sum+(o!==L.mirrors[i][2]?1:0),0);
+    openSourcePath=L.sourcePaths.some(([from,to])=>
+      orientations.slice(from,to).every((o,j)=>o===L.mirrors[from+j][2])
+    );
+  }while(needed<L.minChanges||openSourcePath);
+  L.budget=L.live?99:(L.rotationLimit ?? (needed+L.buffer));
+  mirrors=L.mirrors.map((m,i)=>({c:m[0],r:m[1],solution:m[2],o:orientations[i],id:i}));
+  $('stageName').textContent=L.name;$('next').hidden=true;$('test').hidden=L.live;$('newLayout').hidden=index!==2;
+  $('redSource').style.top=((L.redRow+.5)/H*100)+'%';
+  $('blueSource').style.top=((L.blueRow+.5)/H*100)+'%';
+  const hasGreen=Number.isInteger(L.greenCol);
+  $('greenSource').hidden=!hasGreen;$('sGreen').hidden=!hasGreen;
+  $('panels').classList.toggle('four',hasGreen);
+  if(hasGreen)$('greenSource').style.left=((L.greenCol+.5)/W*100)+'%';
+  $('sViolet').className='sensor '+(hasGreen?'white':'magenta');
+  $('outputLabel').textContent=hasGreen?'ZIEL: WEISS':index===1?'ZIEL: MAGENTA':'MAGENTA-AUSGANG';
+  $('target').classList.toggle('white',hasGreen);
+  $('target').textContent=hasGreen?'ZIEL: WEISS':index===1?'ZIEL: MAGENTA':'AUSGANG';
+  const finalMixer=L.mixer2||L.mixer;
+  $('target').style.top=((finalMixer[1]+.5)/H*100)+'%';
+  $('message').textContent=index===2
+    ?'Jetzt sind es 2 Mischer und du musst die richtigen Strahlen damit zusammenfassen.'
+    :'Stufe '+roman(index+1)+' wurde neu gemischt und wartet auf zwei Lichtsignale.';
+  $('message').className='message';$('coord').className='coord';
+  $('coord').innerHTML='N 47° 23.??? &nbsp; E 008° 33.???';
+  updateDots();refreshStatus();place();L.live?draw():clearRays();
+}
+function roman(n){return ['I','II','III'][n-1]}
+function updateDots(){
+  for(let i=0;i<3;i++){const d=$('dot'+i);d.className=solvedLevels[i]?'done':i===levelIndex?'active':''}
+}
+function refreshStatus(){
+  const L=levels[levelIndex];
+  const counter=(label,left,total)=>`<span>${label} <b class="${left===0?'empty':''}">${left} / ${total}</b></span>`;
+  $('statusMeta').innerHTML=L.live
+    ? `<span>Versuche <b>unbegrenzt</b></span><span>Drehungen <b>${moves}</b></span>`
+    : counter('Versuche (Lichttests)',testsLeft,L.testLimit)+counter('Drehungen übrig',L.budget-moves,L.budget);
+}
+function place(){
+  grid.innerHTML='';
+  mirrors.forEach(m=>{
+    const b=document.createElement('button');b.className='mirror';
+    b.style.gridColumn=m.c+1;b.style.gridRow=m.r+1;
+    b.style.setProperty('--angle',m.o?'-45deg':'45deg');
+    b.disabled=!!levels[levelIndex].mixer1&&m.id>=levels[levelIndex].pathCount;
+    b.setAttribute('aria-label',b.disabled?'Fester Spiegel':'Spiegel drehen');
+    b.onclick=()=>{
+      if(solvedLevels[levelIndex])return;
+      const L=levels[levelIndex];
+      if(!L.live&&moves>=L.budget){$('message').textContent=testsLeft?'Keine Drehungen mehr. Du kannst noch einen Lichttest machen oder die Stufe neu starten.':'Keine Versuche mehr. Starte diese Stufe neu.';return}
+      clearTimeout(pulseTimer);m.o^=1;moves++;refreshStatus();place();
+      if(L.live)draw();else{clearRays();$('message').textContent='Spiegel eingestellt. Nutze einen Lichttest, wenn du bereit bist.'}
+    };
+    grid.appendChild(b);
+  });
+  const L=levels[levelIndex];
+  const mixPoints=L.mixer1?[{p:L.mixer1,id:'mixer1',label:'M1'},{p:L.mixer2,id:'mixer2',label:'M2',final:true}]:[{p:L.mixer,id:'mixer',label:'M'}];
+  mixPoints.forEach(x=>{const mix=document.createElement('div');mix.className='mixer'+(x.final?' final':'')+(L.mixer1?' cascade':'');mix.id=x.id;mix.dataset.label=x.label;mix.style.gridColumn=x.p[0]+1;mix.style.gridRow=x.p[1]+1;grid.appendChild(mix)});
+}
+function mirrorAt(c,r){return mirrors.find(m=>m.c===c&&m.r===r)}
+function reflect(dx,dy,o){return o?[-dy,-dx]:[dy,dx]}
+function trace(c,r,dx,dy,startPoint,color,target){
+  const pts=[startPoint];let guard=0,hit=false;
+  while(guard++<70){
+    if(c<0||c>=W||r<0||r>=H)break;
+    pts.push([c*100+50,r*100+50]);
+    if(c===target[0]&&r===target[1]){hit=true;break}
+    const m=mirrorAt(c,r);if(m)[dx,dy]=reflect(dx,dy,m.o);
+    c+=dx;r+=dy;
+  }
+  return{pts,hit,color};
+}
+function traceMixers(c,r,dx,dy,startPoint,color,L){
+  const pts=[startPoint];let guard=0,hitMixer=null;
+  while(guard++<90){
+    if(c<0||c>=W||r<0||r>=H)break;
+    pts.push([c*100+50,r*100+50]);
+    if(c===L.mixer1[0]&&r===L.mixer1[1]){hitMixer='m1';break}
+    if(c===L.mixer2[0]&&r===L.mixer2[1]){hitMixer='m2';break}
+    const m=mirrorAt(c,r);if(m)[dx,dy]=reflect(dx,dy,m.o);
+    c+=dx;r+=dy;
+  }
+  return{pts,hitMixer,color};
+}
+function firstMirror(c,r,dx,dy){
+  while(c>=0&&c<W&&r>=0&&r<H){const m=mirrorAt(c,r);if(m)return m;c+=dx;r+=dy}
+  return null;
+}
+function sourcePoint(id){
+  const el=$(id),board=$('board'),er=el.getBoundingClientRect(),br=board.getBoundingClientRect();
+  const dot=getComputedStyle(el,'::before');
+  const dotW=parseFloat(dot.width)||14,dotH=parseFloat(dot.height)||14;
+  let x,y;
+  if(id==='greenSource'){
+    x=er.left+er.width/2;
+    y=er.top+(parseFloat(dot.marginTop)||0)+dotH/2;
+  }else{
+    x=er.left+(parseFloat(dot.marginLeft)||0)+dotW/2;
+    y=er.top+er.height/2;
+  }
+  return[(x-br.left)/br.width*1000,(y-br.top)/br.height*800];
+}
+function sourceCanHit(startPoint,m){
+  if(!m)return false;
+  const dx=m.c*100+50-startPoint[0],dy=m.r*100+50-startPoint[1];
+  const length=Math.hypot(dx,dy);
+  if(!length)return false;
+  const incidence=o=>Math.abs(dx*(o?-1:1)-dy)/(length*Math.SQRT2);
+  return incidence(m.o)+.05>=incidence(m.o^1);
+}
+function boundaryPoint(x,y,dx,dy){
+  const times=[];
+  if(dx>0)times.push((1000-x)/dx);else if(dx<0)times.push((0-x)/dx);
+  if(dy>0)times.push((800-y)/dy);else if(dy<0)times.push((0-y)/dy);
+  const t=Math.min(...times.filter(n=>n>0));
+  return[x+dx*t,y+dy*t];
+}
+function firstMirrorOnSegment(start,end,excluded,receptiveOnly=false){
+  const vx=end[0]-start[0],vy=end[1]-start[1],length2=vx*vx+vy*vy;
+  let first=null,firstT=Infinity;
+  mirrors.forEach(m=>{
+    if(m===excluded)return;
+    if(receptiveOnly&&!sourceCanHit(start,m))return;
+    const mx=m.c*100+50,my=m.r*100+50;
+    const t=((mx-start[0])*vx+(my-start[1])*vy)/length2;
+    if(t<=.015||t>=.985||t>=firstT)return;
+    const px=start[0]+t*vx,py=start[1]+t*vy;
+    if(Math.hypot(mx-px,my-py)<=31){first=m;firstT=t}
+  });
+  return first;
+}
+function sourceHasClearView(startPoint,m){
+  const hit=[m.c*100+50,m.r*100+50];
+  return !firstMirrorOnSegment(startPoint,hit,m,true);
+}
+function reflectedChain(from,m,color,visited=new Set(),depth=0){
+  if(depth>=14||visited.has(m.id))return[];
+  const seen=new Set(visited);seen.add(m.id);
+  const hit=[m.c*100+50,m.r*100+50];
+  const incoming=[hit[0]-from[0],hit[1]-from[1]];
+  const outgoing=reflect(incoming[0],incoming[1],m.o);
+  let end=boundaryPoint(hit[0],hit[1],outgoing[0],outgoing[1]);
+  const blocker=firstMirrorOnSegment(hit,end,m,true);
+  if(!blocker)return[{pts:[hit,end],color}];
+  end=[blocker.c*100+50,blocker.r*100+50];
+  const beams=[{pts:[hit,end],color}];
+  beams.push(...reflectedChain(hit,blocker,color,seen,depth+1));
+  return beams;
+}
+function sourceFeeders(startPoint,primary,color){
+  return mirrors.filter(m=>sourceCanHit(startPoint,m)&&sourceHasClearView(startPoint,m)).flatMap(m=>{
+    const hit=[m.c*100+50,m.r*100+50];
+    const beams=[{pts:[startPoint,hit],color,feeder:true}];
+    if(m!==primary||m.o!==m.solution)beams.push(...reflectedChain(startPoint,m,color));
+    return beams;
+  });
+}
+function launchSource(c,r,dx,dy,startPoint,color,target){
+  const primary=firstMirror(c,r,dx,dy),beams=sourceFeeders(startPoint,primary,color);
+  if(!sourceCanHit(startPoint,primary)||!sourceHasClearView(startPoint,primary)||primary.o!==primary.solution)return{beams,hit:false,color};
+  const next=reflect(dx,dy,primary.o);
+  const route=trace(primary.c+next[0],primary.r+next[1],next[0],next[1],[primary.c*100+50,primary.r*100+50],color,target);
+  if(route.hit){
+    const direct={pts:[startPoint,[primary.c*100+50,primary.r*100+50]],color,feeder:true};
+    return{beams:[direct,route],hit:true,color};
+  }
+  beams.push(route);return{beams,hit:false,color};
+}
+function launchSourceMixers(c,r,dx,dy,startPoint,color,L){
+  const primary=firstMirror(c,r,dx,dy),beams=sourceFeeders(startPoint,primary,color);
+  if(!sourceCanHit(startPoint,primary)||!sourceHasClearView(startPoint,primary)||primary.o!==primary.solution)return{beams,hitMixer:null,color};
+  const next=reflect(dx,dy,primary.o);
+  const route=traceMixers(primary.c+next[0],primary.r+next[1],next[0],next[1],[primary.c*100+50,primary.r*100+50],color,L);
+  if(route.hitMixer){
+    const direct={pts:[startPoint,[primary.c*100+50,primary.r*100+50]],color,feeder:true};
+    return{beams:[direct,route],hitMixer:route.hitMixer,color};
+  }
+  beams.push(route);return{beams,hitMixer:null,color};
+}
+function colorInfo(mask){
+  return({1:{name:'ROT',cls:'red',css:'var(--red)'},2:{name:'GRÜN',cls:'green',css:'var(--green)'},3:{name:'GELB',cls:'yellow',css:'var(--yellow)'},4:{name:'BLAU',cls:'blue',css:'var(--blue)'},5:{name:'MAGENTA',cls:'magenta',css:'var(--magenta)'},6:{name:'CYAN',cls:'cyan',css:'var(--cyan)'},7:{name:'WEISS',cls:'white',css:'var(--white)'}})[mask]}
+function addBeam(d){const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',path(d));p.setAttribute('class','beam '+d.color+(d.feeder?' feeder':''));svg.appendChild(p)}
+function addOutputLink(target,solved,color){
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+  p.setAttribute('d',`M${target[0]*100+50} ${target[1]*100+50} L1000 ${target[1]*100+50}`);
+  p.setAttribute('class','beam '+(solved?'output ':'guide ')+color);svg.appendChild(p);
+}
+function lightMixer(id,mask){const el=$(id);el.classList.toggle('active',mask>0);if(mask>0){el.style.setProperty('--mix-color',colorInfo(mask).css);el.style.setProperty('--mix-core',colorInfo(mask).css)}else{el.style.removeProperty('--mix-color');el.style.removeProperty('--mix-core')}}
+function path(d){return d.pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(' ')}
+function clearRays(){
+  svg.innerHTML='';$('sRed').classList.remove('on');$('sBlue').classList.remove('on');$('sGreen').classList.remove('on');$('sViolet').classList.remove('on');
+  $('target').classList.remove('on');$('target').style.removeProperty('color');
+  document.querySelectorAll('.mixer').forEach(m=>{m.classList.remove('active');m.style.removeProperty('--mix-color');m.style.removeProperty('--mix-core')});
+  const outDot=$('sViolet').querySelector('i');outDot.style.removeProperty('background');outDot.style.removeProperty('box-shadow');
+  if(levelIndex===2)$('outputLabel').textContent='ZIEL: WEISS';
+  const L=levels[levelIndex];addOutputLink(L.mixer2||L.mixer,false,L.mixer2?'white':'magenta');
+}
+function draw(){
+  svg.innerHTML='';const L=levels[levelIndex];
+  if(L.mixer1)return drawCascade(L);
+  const firstTarget=L.mixer1||L.mixer,finalTarget=L.mixer2||L.mixer;
+  const red=launchSource(0,L.redRow,1,0,sourcePoint('redSource'),'red',firstTarget);
+  const blue=launchSource(0,L.blueRow,1,0,sourcePoint('blueSource'),'blue',firstTarget);
+  const beams=[red,blue];
+  const green=Number.isInteger(L.greenCol)?launchSource(L.greenCol,0,0,1,sourcePoint('greenSource'),'green',finalTarget):null;
+  if(green)beams.push(green);
+  const firstMixed=red.hit&&blue.hit;
+  const mixed=L.mixer1&&firstMixed?trace(L.mixer1[0]+1,L.mixer1[1],1,0,[L.mixer1[0]*100+50,L.mixer1[1]*100+50],'magenta',L.mixer2):null;
+  if(mixed)beams.push(mixed);
+  beams.flatMap(b=>b.beams||[b]).forEach(addBeam);
+  const solved=L.mixer1?!!(mixed?.hit&&green?.hit):red.hit&&blue.hit;
+  addOutputLink(finalTarget,solved,green?'white':'magenta');
+  $('sRed').classList.toggle('on',red.hit);$('sBlue').classList.toggle('on',blue.hit);$('sGreen').classList.toggle('on',!!green?.hit);$('sViolet').classList.toggle('on',solved);
+  $('target').classList.toggle('on',solved);
+  if(L.mixer1){$('mixer1')?.classList.toggle('active',firstMixed);$('mixer2')?.classList.toggle('active',solved)}else $('mixer')?.classList.toggle('active',solved);
+  if(solved&&!solvedLevels[levelIndex])completeLevel();
+  return solved;
+}
+function drawCascade(L){
+  const red=launchSourceMixers(0,L.redRow,1,0,sourcePoint('redSource'),'red',L);
+  const blue=launchSourceMixers(0,L.blueRow,1,0,sourcePoint('blueSource'),'blue',L);
+  const green=launchSourceMixers(L.greenCol,0,0,1,sourcePoint('greenSource'),'green',L);
+  const sources=[{ray:red,mask:1},{ray:green,mask:2},{ray:blue,mask:4}];
+  let mask1=0,mask2=0;
+  sources.forEach(s=>{if(s.ray.hitMixer==='m1')mask1|=s.mask;if(s.ray.hitMixer==='m2')mask2|=s.mask;s.ray.beams.forEach(addBeam)});
+  const mixedInfo=mask1?colorInfo(mask1):null;
+  const mixed=mask1?traceMixers(L.mixer1[0]+1,L.mixer1[1],1,0,[L.mixer1[0]*100+50,L.mixer1[1]*100+50],mixedInfo.cls,L):null;
+  if(mixed){addBeam(mixed);if(mixed.hitMixer==='m2')mask2|=mask1}
+  if(mask2){
+    const out=colorInfo(mask2);
+    $('outputLabel').textContent='IST: '+out.name+' · ZIEL: WEISS';
+    const dot=$('sViolet').querySelector('i');dot.style.background=out.css;dot.style.boxShadow='0 0 15px '+out.css;
+  }else $('outputLabel').textContent='ZIEL: WEISS';
+  const solved=mask1===5&&green.hitMixer==='m2'&&mixed?.hitMixer==='m2'&&mask2===7;
+  addOutputLink(L.mixer2,solved,'white');
+  $('sRed').classList.toggle('on',!!red.hitMixer);$('sBlue').classList.toggle('on',!!blue.hitMixer);$('sGreen').classList.toggle('on',!!green.hitMixer);$('sViolet').classList.toggle('on',mask2>0);
+  $('target').classList.toggle('on',mask2>0);lightMixer('mixer1',mask1);lightMixer('mixer2',mask2);
+  if(solved&&!solvedLevels[levelIndex])completeLevel();
+  return solved;
+}
+function completeLevel(){
+  solvedLevels[levelIndex]=true;updateDots();$('message').className='message success';
+  if(levelIndex<2){
+    $('message').textContent='Stufe '+roman(levelIndex+1)+' bestanden. Die nächste Stufe ist freigegeben.';
+    $('next').hidden=false;
+  }else{
+    $('coord').textContent='N 47° 23.652′  E 008° 33.272′';$('coord').className='coord revealed';
+    $('message').innerHTML='Gratuliere, du hast alle drei Stufen bestanden! Viel Erfolg beim Suchen und Happy Caching!';
+  }
+  document.querySelector('.cabinet').classList.add('flash');setTimeout(()=>document.querySelector('.cabinet').classList.remove('flash'),500);
+}
+$('reset').onclick=()=>{solvedLevels[levelIndex]=false;loadLevel(levelIndex)};
+$('newLayout').onclick=()=>{solvedLevels[2]=false;loadLevel(2,true)};
+$('test').onclick=()=>{
+  if(solvedLevels[levelIndex])return;
+  if(testsLeft<=0){$('message').textContent='Keine Lichttests mehr. Starte diese Stufe neu.';return}
+  testsLeft--;refreshStatus();clearTimeout(pulseTimer);
+  const solved=draw();
+  if(!solved){$('message').textContent='Test fehlgeschlagen – merke dir die Lichtwege!';pulseTimer=setTimeout(()=>{clearRays();$('message').textContent='Die Strahlen sind wieder erloschen.'},2200)}
+};
+$('next').onclick=()=>{if(levelIndex<2)loadLevel(levelIndex+1)};
+loadLevel(0);
+</script>
+</body>
+</html>
